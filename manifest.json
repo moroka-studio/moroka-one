@@ -1,0 +1,12 @@
+{
+  "name": "MOROKA ONE",
+  "short_name": "MOROKA ONE",
+  "description": "QR tools and local file utilities by MOROKA STUDIO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0c11",
+  "theme_color": "#101014",
+  "orientation": "any",
+  "icons": []
+}
