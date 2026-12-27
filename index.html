@@ -408,19 +408,24 @@ $('batchFiles').addEventListener('change',()=>{$('batchInfo').textContent=$('bat
 $('batchCompress').addEventListener('click',async()=>{
  const files=Array.from($('batchFiles').files||[]),out=$('batchResult'),btn=$('batchCompress');
  if(!files.length){notify(out,'Сначала выбери изображения.',false);return}
- btn.disabled=true;btn.textContent='Обработка…';let done=0,totalBefore=0,totalAfter=0,failed=0;
+ btn.disabled=true;btn.textContent='Обработка…';let done=0,totalBefore=0,totalAfter=0,failed=0;const archive={};
  try{
-  for(const file of files){
+  for(let index=0;index<files.length;index++){
+   const file=files[index];
    if(!file.type.startsWith('image/')){failed++;continue}
    try{
     const canvas=await imageToCanvas(file),blob=await canvasBlob(canvas,'image/webp',Number($('batchQuality').value)/100);
     if(!blob)throw new Error('Ошибка кодирования');
-    downloadBlob(blob,file.name.replace(/\.[^.]+$/,'')+'.webp');done++;totalBefore+=file.size;totalAfter+=blob.size;
+    const base=file.name.replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_');
+    archive[base+'-'+(index+1)+'.webp']=new Uint8Array(await blob.arrayBuffer());
+    done++;totalBefore+=file.size;totalAfter+=blob.size;
     saveFileOperation({name:file.name,action:'Пакетное сжатие',before:fmt(file.size),after:fmt(blob.size)});
    }catch(_){failed++}
   }
-  notify(out,'Обработано: '+done+' из '+files.length+'. Общий размер: '+fmt(totalBefore)+' → '+fmt(totalAfter)+'. Ошибок/пропусков: '+failed+'.');
- }finally{btn.disabled=false;btn.textContent='Сжать все';renderFileHistory()}
+  if(done){if(!window.fflate)throw new Error('Библиотека ZIP не загрузилась');const zipped=window.fflate.zipSync(archive);downloadBlob(new Blob([zipped],{type:'application/zip'}),'moroka-one-batch.zip')}
+  notify(out,'Обработано: '+done+' из '+files.length+'. Общий размер изображений: '+fmt(totalBefore)+' → '+fmt(totalAfter)+'. Архив ZIP: '+(done?'готов':'не создан')+'. Ошибок/пропусков: '+failed+'.');
+ }catch(err){notify(out,'Не удалось собрать архив: '+escapeHtml(err.message),false)}
+ finally{btn.disabled=false;btn.textContent='Сжать все';renderFileHistory()}
 });
 $('convertQuality').addEventListener('input',()=>{$('convertQualityLabel').textContent=$('convertQuality').value+'%'});
 $('convertFile').addEventListener('change',()=>{$('convertInfo').textContent=$('convertFile').files[0]?.name||'Выбери изображение для конвертации.'});
