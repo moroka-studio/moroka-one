@@ -143,12 +143,27 @@ button,.btn{max-width:100%}
   <div class="grid"><div class="tile span8"><div id="reader" style="width:100%;min-height:260px;overflow:hidden;border-radius:15px;background:#08080e"></div><div class="actions"><button class="btn primary" id="startScan">Запустить камеру</button><button class="btn" id="stopScan">Остановить</button><label class="btn" for="scanFile">Загрузить изображение</label><input id="scanFile" class="hidden" type="file" accept="image/*"></div><div id="scanResult" class="notice">Результат сканирования появится здесь.</div></div><div class="tile span4"><h2>Подсказка</h2><p style="color:var(--muted);font-size:13px">Разреши доступ к камере. Для работы камеры сайт должен быть открыт по HTTPS. Также можно загрузить фотографию QR-кода.</p></div></div>
  </section>
  <section class="view" id="view-compress">
-  <h1>File Compressor</h1><p class="sub">Оптимизация файлов прямо в браузере.</p>
+  <h1>File Compressor</h1><p class="sub">Укажи желаемый размер — MOROKA ONE автоматически определит тип файла.</p>
   <div class="grid">
-   <div class="tile span6"><div class="tile-head"><div class="tile-icon">▧</div><div><h2 style="margin:0">Сжатие фото</h2><p>JPG, PNG, WebP</p></div></div><div class="drop"><div style="font-size:28px">⇧</div><strong>Выбери изображение</strong><span>Файл останется на устройстве</span><input type="file" id="imageFile" accept="image/*" class="input" style="margin-top:15px"></div><div class="field"><label>Качество: <b id="qualityLabel">80%</b></label><input class="range" type="range" id="imageQuality" min="10" max="100" value="80"></div><div class="field"><label>Формат результата</label><select id="imageFormat"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG (без потерь)</option></select></div><div class="actions"><button class="btn primary" id="compressImage">Сжать изображение</button></div><div id="imageResult"></div></div>
-   <div class="tile span6"><div class="tile-head"><div class="tile-icon">▣</div><div><h2 style="margin:0">Сжатие видео</h2><p>MP4, WebM и другие форматы браузера</p></div></div><div class="field"><label>Выбери видео</label><input type="file" id="videoFile" accept="video/*" class="input"></div><div class="field"><label>Размер кадра</label><select id="videoScale"><option value="1280">До 720p / 1280 px</option><option value="854">До 480p / 854 px</option><option value="640">До 360p / 640 px</option></select></div><div class="field"><label>Качество записи</label><select id="videoRate"><option value="1800000">Высокое</option><option value="1000000" selected>Среднее</option><option value="600000">Экономное</option></select></div><button class="btn primary" id="compressVideo">Попробовать сжать видео</button><div id="videoResult"></div><div class="notice">Видеообработка зависит от поддержки браузером MediaRecorder и захвата аудио. На некоторых телефонах функция может быть недоступна.</div></div>
-   <div class="tile span6"><div class="tile-head"><div class="tile-icon">▤</div><div><h2 style="margin:0">ZIP-архив</h2><p>Упаковка нескольких файлов</p></div></div><div class="field"><label>Файлы для архива</label><input type="file" id="zipFiles" multiple class="input"></div><div class="field"><label>Имя архива</label><input class="input" id="zipName" value="moroka-archive"></div><button class="btn primary" id="makeZip">Создать ZIP</button><div id="zipResult"></div></div>
-   <div class="tile span6"><div class="tile-head"><div class="tile-icon">⇄</div><div><h2 style="margin:0">Конвертер изображений</h2><p>Преобразование форматов</p></div></div><p style="margin-bottom:15px">Выбери фото и нужный формат — конвертация выполняется через Canvas.</p><div class="field"><label>Изображение</label><input type="file" id="convertFile" accept="image/*" class="input"></div><div class="field"><label>Формат</label><select id="convertFormat"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></div><button class="btn primary" id="convertImage">Конвертировать</button><div id="convertResult"></div></div>
+   <div class="tile span8">
+    <div class="tile-head"><div class="tile-icon">⇩</div><div><h2 style="margin:0">Сжатие до нужного размера</h2><p>Фото и видео · локальная обработка</p></div></div>
+    <div class="drop"><div style="font-size:28px">⇧</div><strong>Выбери файл</strong><span>Формат определится автоматически</span><input type="file" id="targetFile" accept="image/*,video/*" class="input" style="margin-top:15px"></div>
+    <div id="targetFileInfo" class="notice">Сначала выбери фото или видео.</div>
+    <div class="two">
+     <div class="field"><label>Желаемый размер</label><input class="input" id="targetSize" type="number" min="1" step="0.1" value="5" inputmode="decimal"></div>
+     <div class="field"><label>Единица измерения</label><select id="targetUnit"><option value="1048576">МБ</option><option value="1024">КБ</option><option value="1073741824">ГБ</option></select></div>
+    </div>
+    <div class="actions"><button class="btn primary" id="compressToSize">Сжать до размера</button></div>
+    <div id="targetResult"></div>
+    <div class="notice">Для изображений размер подбирается автоматически. Для видео рассчитывается битрейт, поэтому итоговый объём может немного отличаться от цели. Видеофайлы в браузере обычно сохраняются в WebM.</div>
+   </div>
+   <div class="tile span4">
+    <h2>Как это работает</h2>
+    <p>1. Выбираешь файл — приложение само распознаёт фото или видео.</p>
+    <p style="margin-top:10px">2. Указываешь, например, 2 МБ или 700 КБ.</p>
+    <p style="margin-top:10px">3. Приложение подбирает параметры сжатия и предлагает скачать результат.</p>
+    <div class="notice">Обработка происходит на устройстве. Файлы не отправляются на сервер.</div>
+   </div>
   </div>
  </section>
  <section class="view" id="view-history"><h1>История</h1><p class="sub">QR-коды, созданные на этом устройстве.</p><div class="tile" id="historyList"><div class="empty">История пока пуста.</div></div></section>
@@ -179,11 +194,100 @@ $('saveQr').addEventListener('click',()=>saveEntry(false));$('favQr').addEventLi
 function renderList(key){const target=$(key==='history'?'historyList':'favoriteList'),arr=read(key);if(!arr.length){target.innerHTML='<div class="empty">'+(key==='history'?'История пока пуста.':'Избранное пока пусто.')+'</div>';return}target.innerHTML=arr.map(x=>'<div class="file-row"><div class="file-meta"><b>'+escapeHtml(x.data)+'</b><small>'+new Date(x.created).toLocaleString()+' · '+escapeHtml(x.type)+'</small></div><div class="actions" style="margin:0"><button class="btn" data-load="'+x.id+'" data-key="'+key+'">Открыть</button><button class="btn danger" data-remove="'+x.id+'" data-key="'+key+'">×</button></div></div>').join('')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.body.addEventListener('click',e=>{const load=e.target.closest('[data-load]'),rem=e.target.closest('[data-remove]');if(load){const arr=read(load.dataset.key),x=arr.find(a=>a.id==load.dataset.load);if(x){qrType=x.type;$('qrText').value=x.data;$('qrColor').value=x.fg||'#211638';$('bgColor').value=x.bg||'#fff';$('qrCaption').value=x.caption||'';document.querySelector('#qrTypes [data-type="'+qrType+'"]')?.click();navigate('qr');makeQR()}}if(rem){const key=rem.dataset.key;write(key,read(key).filter(a=>a.id!=rem.dataset.remove));renderList(key)}});function refreshHome(){$('homeHistory').textContent=read('history').length+' сохранённых QR-кодов';$('homeFavorites').textContent=read('favorites').length+' кодов в избранном'}refreshHome();
-$('imageQuality').addEventListener('input',e=>$('qualityLabel').textContent=e.target.value+'%');
-$('compressImage').addEventListener('click',()=>{const f=$('imageFile').files[0],out=$('imageResult');if(!f){notify(out,'Сначала выбери изображение.',false);return}if(!f.type.startsWith('image/')){notify(out,'Неподдерживаемый формат.',false);return}const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').drawImage(img,0,0);const mime=$('imageFormat').value,q=Number($('imageQuality').value)/100;canvas.toBlob(blob=>{URL.revokeObjectURL(url);if(!blob){notify(out,'Не удалось обработать изображение.',false);return}const link=document.createElement('a'),u=URL.createObjectURL(blob);link.href=u;link.download=f.name.replace(/\.[^.]+$/,'')+'.'+(mime==='image/jpeg'?'jpg':mime==='image/png'?'png':'webp');link.click();setTimeout(()=>URL.revokeObjectURL(u),3000);notify(out,'Готово: '+fmt(f.size)+' → '+fmt(blob.size)+(blob.size<f.size?' · уменьшение '+Math.round((1-blob.size/f.size)*100)+'%':' · результат не меньше оригинала'))},mime,q)};img.onerror=()=>notify(out,'Не удалось прочитать изображение.',false);img.src=url});
-$('convertImage').addEventListener('click',()=>{const f=$('convertFile').files[0],out=$('convertResult');if(!f){notify(out,'Выбери изображение.',false);return}const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);c.toBlob(b=>{URL.revokeObjectURL(url);if(!b){notify(out,'Конвертация не поддерживается этим браузером.',false);return}const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name.replace(/\.[^.]+$/,'')+'.'+($('convertFormat').value==='image/jpeg'?'jpg':$('convertFormat').value==='image/png'?'png':'webp');a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);notify(out,'Файл конвертирован. Размер результата: '+fmt(b.size))},$('convertFormat').value,.9)};img.onerror=()=>notify(out,'Не удалось прочитать изображение.',false);img.src=url});
-$('makeZip').addEventListener('click',async()=>{const files=[...$('zipFiles').files],out=$('zipResult');if(!files.length){notify(out,'Выбери хотя бы один файл.',false);return}if(!window.fflate){notify(out,'ZIP-библиотека не загрузилась. Проверь интернет.',false);return}try{const data={};for(const f of files)data[f.name]=new Uint8Array(await f.arrayBuffer());const zipped=fflate.zipSync(data,{level:6}),blob=new Blob([zipped],{type:'application/zip'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=($('zipName').value.trim()||'archive')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);notify(out,'Архив создан: '+files.length+' файлов · '+fmt(blob.size))}catch(e){notify(out,'Ошибка создания архива: '+escapeHtml(e.message),false)}});
-$('compressVideo').addEventListener('click',async()=>{const f=$('videoFile').files[0],out=$('videoResult');if(!f){notify(out,'Выбери видео.',false);return}if(!HTMLMediaElement.prototype.captureStream&&!HTMLMediaElement.prototype.mozCaptureStream){notify(out,'Этот браузер не поддерживает захват видео. Попробуй Chrome или Edge на компьютере.',false);return}if(!window.MediaRecorder){notify(out,'MediaRecorder не поддерживается этим браузером.',false);return}const video=document.createElement('video'),src=URL.createObjectURL(f);video.src=src;video.muted=false;video.playsInline=true;video.onloadedmetadata=async()=>{try{const max=Number($('videoScale').value),scale=Math.min(1,max/video.videoWidth),w=Math.max(2,Math.round(video.videoWidth*scale/2)*2),h=Math.max(2,Math.round(video.videoHeight*scale/2)*2),canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d'),stream=canvas.captureStream(24),source=video.captureStream?video.captureStream():video.mozCaptureStream();source.getAudioTracks().forEach(t=>stream.addTrack(t));const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));if(!mime)throw new Error('Браузер не поддерживает запись WebM');const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Number($('videoRate').value)}),chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:mime}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=f.name.replace(/\.[^.]+$/,'')+'-compressed.webm';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);URL.revokeObjectURL(src);notify(out,'Обработка завершена: '+fmt(f.size)+' → '+fmt(blob.size)+(blob.size<f.size?' · экономия '+Math.round((1-blob.size/f.size)*100)+'%':' · файл не уменьшился; попробуй более низкий битрейт.'))};rec.onerror=()=>notify(out,'Ошибка записи видео.',false);rec.start(500);const draw=()=>{if(video.paused||video.ended)return;ctx.drawImage(video,0,0,w,h);requestAnimationFrame(draw)};video.onplay=draw;await video.play();video.onended=()=>{if(rec.state!=='inactive')rec.stop();stream.getTracks().forEach(t=>t.stop());source.getTracks().forEach(t=>t.stop())};notify(out,'Идёт обработка видео. Не закрывай страницу до завершения.')}catch(e){URL.revokeObjectURL(src);notify(out,'Не удалось обработать видео: '+escapeHtml(e.message),false)}};video.onerror=()=>{URL.revokeObjectURL(src);notify(out,'Не удалось открыть видео.',false)}});
+
+// Универсальное сжатие по целевому размеру: тип файла определяется автоматически.
+let selectedTargetFile=null;
+const targetBytes=()=>Number($('targetSize').value)*Number($('targetUnit').value);
+$('targetFile').addEventListener('change',()=>{
+ selectedTargetFile=$('targetFile').files[0]||null;
+ const info=$('targetFileInfo');
+ if(!selectedTargetFile){info.textContent='Сначала выбери фото или видео.';return}
+ const kind=selectedTargetFile.type.startsWith('image/')?'Изображение':selectedTargetFile.type.startsWith('video/')?'Видео':'Неподдерживаемый тип';
+ info.textContent=kind+' · '+selectedTargetFile.name+' · '+fmt(selectedTargetFile.size);
+});
+function downloadBlob(blob,name){
+ const u=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(u),6000);
+}
+function canvasBlob(canvas,type,quality){
+ return new Promise(resolve=>canvas.toBlob(resolve,type,quality));
+}
+async function compressImageToTarget(file,target,out){
+ const src=URL.createObjectURL(file),img=new Image();
+ try{
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Не удалось открыть изображение'));img.src=src});
+  let scale=1,best=null,bestDiff=Infinity;
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  // Сначала подбираем качество, затем при необходимости уменьшаем разрешение.
+  for(let pass=0;pass<9;pass++){
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   let low=.08,high=.94;
+   for(let i=0;i<8;i++){
+    const q=(low+high)/2,blob=await canvasBlob(canvas,'image/webp',q);
+    if(!blob)throw new Error('Браузер не смог обработать это изображение');
+    const diff=Math.abs(blob.size-target);
+    if(diff<bestDiff){best=blob;bestDiff=diff}
+    if(blob.size>target)high=q;else low=q;
+   }
+   if(best&&best.size<=target*1.03)break;
+   scale*=.82;
+  }
+  if(!best)throw new Error('Не удалось сжать изображение');
+  downloadBlob(best,file.name.replace(/\.[^.]+$/,'')+'-compressed.webp');
+  notify(out,'Готово: '+fmt(file.size)+' → '+fmt(best.size)+(best.size>target?' · целевой размер недостижим без чрезмерной потери качества.':' · результат близок к заданному размеру.'));
+ }finally{URL.revokeObjectURL(src)}
+}
+async function compressVideoToTarget(file,target,out){
+ if(!window.MediaRecorder)throw new Error('Этот браузер не поддерживает сжатие видео');
+ const video=document.createElement('video'),src=URL.createObjectURL(file);
+ video.src=src;video.muted=false;video.playsInline=true;video.preload='metadata';
+ try{
+  await new Promise((resolve,reject)=>{video.onloadedmetadata=resolve;video.onerror=()=>reject(new Error('Не удалось открыть видео'))});
+  const duration=video.duration;
+  if(!Number.isFinite(duration)||duration<=0)throw new Error('Не удалось определить длительность видео');
+  const maxVideoBitrate=Math.max(50000,Math.floor((target*8/duration)-96000));
+  const scale=Math.min(1,1280/video.videoWidth);
+  const w=Math.max(2,Math.round(video.videoWidth*scale/2)*2),h=Math.max(2,Math.round(video.videoHeight*scale/2)*2);
+  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d'),stream=canvas.captureStream(24);
+  let source=null;
+  if(video.captureStream)source=video.captureStream();else if(video.mozCaptureStream)source=video.mozCaptureStream();
+  if(source)source.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
+  if(!mime)throw new Error('Браузер не поддерживает запись WebM');
+  const recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:maxVideoBitrate,audioBitsPerSecond:Math.min(96000,Math.max(32000,Math.floor(target*8/duration*.15)))});
+  const chunks=[];
+  const finished=new Promise((resolve,reject)=>{
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   recorder.onerror=()=>reject(new Error('Ошибка кодирования видео'));
+   recorder.onstop=()=>resolve(new Blob(chunks,{type:mime}));
+  });
+  const draw=()=>{if(video.ended||video.paused)return;ctx.drawImage(video,0,0,w,h);requestAnimationFrame(draw)};
+  video.onplay=draw;recorder.start(500);await video.play();
+  await new Promise(resolve=>video.onended=resolve);
+  if(recorder.state!=='inactive')recorder.stop();
+  const blob=await finished;
+  stream.getTracks().forEach(t=>t.stop());if(source)source.getTracks().forEach(t=>t.stop());
+  downloadBlob(blob,file.name.replace(/\.[^.]+$/,'')+'-compressed.webm');
+  notify(out,'Готово: '+fmt(file.size)+' → '+fmt(blob.size)+(blob.size>target?' · целевой размер не достигнут, попробуй указать больший размер.':' · размер близок к заданному. Видео сохранено в WebM.'));
+ }finally{URL.revokeObjectURL(src)}
+}
+$('compressToSize').addEventListener('click',async()=>{
+ const file=selectedTargetFile,out=$('targetResult'),target=targetBytes();
+ if(!file){notify(out,'Сначала выбери файл.',false);return}
+ if(!Number.isFinite(target)||target<1024){notify(out,'Укажи корректный целевой размер (не меньше 1 КБ).',false);return}
+ if(target>=file.size){notify(out,'Файл уже не больше указанного размера. Укажи размер меньше '+fmt(file.size)+'.',false);return}
+ const button=$('compressToSize');button.disabled=true;button.textContent='Обработка…';
+ try{
+  if(file.type.startsWith('image/'))await compressImageToTarget(file,target,out);
+  else if(file.type.startsWith('video/'))await compressVideoToTarget(file,target,out);
+  else notify(out,'Этот тип файла пока не поддерживается. Выбери изображение или видео.',false);
+ }catch(e){notify(out,'Не удалось сжать файл: '+escapeHtml(e.message),false)}
+ finally{button.disabled=false;button.textContent='Сжать до размера'}
+});
 $('startScan').addEventListener('click',async()=>{if(!window.Html5Qrcode){notify($('scanResult'),'Сканер не загрузился. Проверь интернет.',false);return}try{if(!scanner)scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},text=>{notify($('scanResult'),'Найдено: <b>'+escapeHtml(text)+'</b>');stopScanner()},err=>{});scanRunning=true}catch(e){notify($('scanResult'),'Не удалось запустить камеру: '+escapeHtml(e.message),false)}});async function stopScanner(){if(scanner&&scanRunning){try{await scanner.stop();scanRunning=false}catch(e){}}}$('stopScan').addEventListener('click',stopScanner);
 $('scanFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(!scanner)scanner=new Html5Qrcode('reader');const text=await scanner.scanFile(f,true);notify($('scanResult'),'Найдено: <b>'+escapeHtml(text)+'</b>')}catch(err){notify($('scanResult'),'QR-код не найден или изображение не читается.',false)}});
 $('clearData').addEventListener('click',()=>{if(confirm('Удалить всю историю и избранное на этом устройстве?')){localStorage.removeItem('mo_history');localStorage.removeItem('mo_favorites');renderList('history');renderList('favorites');refreshHome()}});
