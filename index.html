@@ -288,7 +288,8 @@ function showCompare(file,blob,name){
   const a=document.createElement('img');a.src=URL.createObjectURL(file);a.style.maxHeight='180px';a.style.objectFit='contain';before.appendChild(a);
   const b=document.createElement('img');b.src=URL.createObjectURL(blob);b.style.maxHeight='180px';b.style.objectFit='contain';after.appendChild(b);
  }else{
-  before.textContent='Видео · '+file.name;after.textContent='Видео · '+name;
+  const a=document.createElement('video');a.src=URL.createObjectURL(file);a.controls=true;a.playsInline=true;a.style.maxHeight='180px';before.appendChild(a);
+  const b=document.createElement('video');b.src=URL.createObjectURL(blob);b.controls=true;b.playsInline=true;b.style.maxHeight='180px';after.appendChild(b);
  }
  $('compareBeforeSize').textContent='Исходный размер: '+fmt(file.size);
  $('compareAfterSize').textContent='Новый размер: '+fmt(blob.size)+' · '+(file.size?Math.max(0,(1-blob.size/file.size)*100).toFixed(1):0)+'% экономии';
