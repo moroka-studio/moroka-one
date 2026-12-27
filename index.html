@@ -149,9 +149,16 @@ button,.btn{max-width:100%}
     <div class="tile-head"><div class="tile-icon">⇩</div><div><h2 style="margin:0">Сжатие до нужного размера</h2><p>Фото и видео · локальная обработка</p></div></div>
     <div class="drop"><div style="font-size:28px">⇧</div><strong>Выбери файл</strong><span>Формат определится автоматически</span><input type="file" id="targetFile" accept="image/*,video/*" class="input" style="margin-top:15px"></div>
     <div id="targetFileInfo" class="notice">Сначала выбери фото или видео.</div>
-    <div class="two">
-     <div class="field"><label>Желаемый размер</label><input class="input" id="targetSize" type="number" min="1" step="0.1" value="5" inputmode="decimal"></div>
-     <div class="field"><label>Единица измерения</label><select id="targetUnit"><option value="1048576">МБ</option><option value="1024">КБ</option><option value="1073741824">ГБ</option></select></div>
+    <div class="field">
+     <label>Желаемый размер: <b id="targetSizeLabel">5 МБ</b></label>
+     <div class="two">
+      <input class="input" id="targetSize" type="number" min="1" max="2048" step="0.1" value="5" inputmode="decimal" aria-label="Желаемый размер вручную">
+      <select id="targetUnit" aria-label="Единица измерения"><option value="1048576">МБ</option><option value="1024">КБ</option><option value="1073741824">ГБ</option></select>
+     </div>
+    </div>
+    <div class="field">
+     <input class="range" id="targetSizeRange" type="range" min="1" max="100" step="0.1" value="5" aria-label="Выбор целевого размера бегунком">
+     <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:11px"><span id="targetMinLabel">1 МБ</span><span id="targetMaxLabel">100 МБ</span></div>
     </div>
     <div class="actions"><button class="btn primary" id="compressToSize">Сжать до размера</button></div>
     <div id="targetResult"></div>
@@ -197,7 +204,25 @@ document.body.addEventListener('click',e=>{const load=e.target.closest('[data-lo
 
 // Универсальное сжатие по целевому размеру: тип файла определяется автоматически.
 let selectedTargetFile=null;
+
 const targetBytes=()=>Number($('targetSize').value)*Number($('targetUnit').value);
+function targetSliderMax(unit){return unit===1024?102400:unit===1073741824?2:2048}
+function targetDisplay(value,unit){return (Number(value)||0).toLocaleString('ru-RU',{maximumFractionDigits:1})+' '+(unit===1024?'КБ':unit===1073741824?'ГБ':'МБ')}
+function syncTargetControls(source){
+ const input=$('targetSize'),range=$('targetSizeRange'),unit=Number($('targetUnit').value);
+ const max=targetSliderMax(unit);input.max=String(max);range.max=String(max);
+ let value=Number(source==='range'?range.value:input.value);
+ if(!Number.isFinite(value)||value<1)value=1;
+ value=Math.min(max,value);
+ input.value=String(value);range.value=String(value);
+ $('targetSizeLabel').textContent=targetDisplay(value,unit);
+ $('targetMinLabel').textContent=targetDisplay(1,unit);
+ $('targetMaxLabel').textContent=targetDisplay(max,unit);
+}
+$('targetSize').addEventListener('input',()=>syncTargetControls('input'));
+$('targetSizeRange').addEventListener('input',()=>syncTargetControls('range'));
+$('targetUnit').addEventListener('change',()=>syncTargetControls('input'));
+syncTargetControls('input');
 $('targetFile').addEventListener('change',()=>{
  selectedTargetFile=$('targetFile').files[0]||null;
  const info=$('targetFileInfo');
